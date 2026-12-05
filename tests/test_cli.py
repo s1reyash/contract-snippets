@@ -59,3 +59,42 @@ class CommandTests(unittest.TestCase):
         result = self.run_markdown("~~~json contract POST /orders request\n{}\n")
         self.assertEqual(result.returncode, 1)
         self.assertIn("Unclosed", result.stderr)
+
+    def test_json_pointer_escaping_reports_escaped_path_and_passes_valid(self):
+        spec = {
+            "openapi": "3.1.0",
+            "paths": {
+                "/items": {
+                    "get": {
+                        "responses": {
+                            "200": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "type": "object",
+                                            "required": ["a/b~c"],
+                                            "properties": {
+                                                "a/b~c": {"type": "integer"},
+                                            },
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        }
+        failing = self.run_markdown(
+            '~~~json contract GET /items 200\n{"a/b~c": "wrong"}\n~~~\n',
+            spec,
+        )
+        self.assertEqual(failing.returncode, 1)
+        self.assertIn("test.md:1: /a~1b~0c", failing.stderr)
+
+        passing = self.run_markdown(
+            '~~~json contract GET /items 200\n{"a/b~c": 42}\n~~~\n',
+            spec,
+        )
+        self.assertEqual(passing.returncode, 0, passing.stderr)
+        self.assertIn("Checked 1", passing.stdout)
