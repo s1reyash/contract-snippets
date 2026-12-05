@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contract-snippets"
+version = "0.1.0"
+description = "Validate JSON examples in Markdown against an OpenAPI 3.1 contract."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.22,<5"]
+
+[project.scripts]
+contract-snippets = "contract_snippets:main"
+
+[tool.setuptools]
+py-modules = ["contract_snippets"]
